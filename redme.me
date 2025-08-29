@@ -1,0 +1,174 @@
+# Assistente Jurídico IA - Guia de Instalação
+
+## 📋 Pré-requisitos
+
+- Python 3.10+
+- PostgreSQL 15+ (rodando na porta 5433)
+- Git
+
+## 🚀 Passo a Passo para Rodar o Sistema
+
+### 1. Clonar o Repositório
+```bash
+git clone <url-do-repositorio>
+cd "Assistente Juridisco"
+```
+
+### 2. Criar e Ativar Ambiente Virtual
+```bash
+# Criar ambiente virtual
+python -m venv venv
+
+# Ativar ambiente virtual
+# Windows PowerShell:
+.\venv\Scripts\Activate.ps1
+# Windows CMD:
+venv\Scripts\activate
+# Linux/Mac:
+source venv/bin/activate
+```
+
+### 3. Instalar Dependências
+```bash
+# Instalar dependências do projeto
+pip install -r requirements.txt
+
+# Instalar dependências adicionais necessárias
+pip install psycopg2-binary pydantic-settings "pydantic[email]"
+```
+
+### 4. Configurar Banco de Dados PostgreSQL
+
+#### 4.1 Verificar Serviços PostgreSQL
+```bash
+# Verificar quais versões estão rodando
+Get-Service postgresql*
+
+# Verificar portas em uso
+netstat -ano | findstr "LISTENING" | findstr "543"
+```
+
+#### 4.2 Configurar Conexão
+- O sistema está configurado para PostgreSQL na **porta 5433**
+- Usuário: `postgres`
+- Senha: `Reinagel`
+- Banco: `assistente_juridico`
+
+#### 4.3 Criar Banco de Dados
+```bash
+# Criar o banco de dados (substitua pela sua senha)
+$env:PGPASSWORD='Reinagel'; & 'C:\Program Files\PostgreSQL\15\bin\createdb.exe' -U postgres -p 5433 assistente_juridico
+```
+
+### 5. Executar Migrações
+```bash
+# Aplicar migrações do banco de dados
+alembic upgrade head
+```
+
+### 6. Iniciar o Servidor
+
+#### 6.1 Navegar para a pasta backend
+```bash
+cd backend
+```
+
+#### 6.2 Iniciar a API FastAPI
+```bash
+# Iniciar servidor de desenvolvimento
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+### 7. Acessar o Sistema
+
+- **API**: http://127.0.0.1:8000
+- **Documentação Interativa**: http://127.0.0.1:8000/docs
+- **Documentação ReDoc**: http://127.0.0.1:8000/redoc
+
+## 🔧 Comandos de Gerenciamento (Opcionais)
+
+### Criar Usuário Administrador
+```bash
+# Na pasta raiz do projeto
+python manage.py create_superuser
+```
+
+### Popular Dados Iniciais
+```bash
+python manage.py init_db
+python manage.py populate_rules
+```
+
+## 🚨 Resolução de Problemas Comuns
+
+### Erro de Porta PostgreSQL
+Se receber erro de conexão, verifique:
+1. Qual porta o PostgreSQL está usando
+2. Atualize os arquivos de configuração:
+   - `backend/app/config.py` (linha POSTGRES_PORT)
+   - `alembic.ini` (linha sqlalchemy.url)
+
+### Erro de Dependências
+```bash
+# Se faltar alguma dependência, instale:
+pip install <nome-da-dependencia>
+```
+
+### Problemas com Ambiente Virtual
+```bash
+# Recriar ambiente virtual se necessário
+Remove-Item -Recurse -Force venv
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+```
+
+## 📊 Status do Projeto
+
+### ✅ Implementado
+- ✅ API FastAPI funcionando
+- ✅ Banco de dados PostgreSQL configurado
+- ✅ Sistema de autenticação
+- ✅ Documentação automática da API
+- ✅ Migrações do banco de dados
+
+### ⏳ Pendente/Opcional
+- ⏳ Frontend web (não implementado)
+- ⏳ Redis (cache/sessões)
+- ⏳ MongoDB (documentos)
+- ⏳ Worker Celery (processamento assíncrono)
+
+## 🔮 Próximos Passos Opcionais
+
+### Terminal 2 - Worker Celery (quando necessário)
+```bash
+cd backend
+celery -A app.celery_app worker --loglevel=info
+```
+
+### Terminal 3 - Frontend (quando implementado)
+```bash
+cd frontend  # Pasta ainda não existe
+npm install
+npm run dev
+```
+
+### Configurar Redis (opcional)
+```bash
+# Docker
+docker run -d -p 6379:6379 redis:alpine
+```
+
+### Configurar MongoDB (opcional)
+```bash
+# Docker
+docker run -d -p 27017:27017 mongo:latest
+```
+
+## 📞 Suporte
+
+Se encontrar problemas durante a instalação:
+1. Verifique se todos os pré-requisitos estão instalados
+2. Confirme que o PostgreSQL está rodando na porta correta
+3. Verifique se o ambiente virtual está ativado
+4. Consulte a documentação da API em /docs para testar funcionalidades
